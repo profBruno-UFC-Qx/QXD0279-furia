@@ -9,21 +9,6 @@ import { payloadProfile } from "./dto/payloadProfile.dto.ts";
 export class UserService {
   constructor(private userRepository: UserRepository) {}
 
-  async createUser(user: UserDTO) {
-    const { password, email } = user;
-
-    const alreadyExists = await this.userRepository.findUserByEmail(email);
-
-    if (alreadyExists) {
-      throw new Conflict("E-mail ja cadastrado");
-    }
-
-    const passwordHash = await bcrypt.hash(password, 10);
-    user.password = passwordHash;
-
-    return await this.userRepository.createUser(user);
-  }
-
   async createUserInTransaction(user: UserDTO, tx?: any) {
     const { password, email } = user;
 
@@ -78,36 +63,6 @@ export class UserService {
     }
   }
 
-  async updateUser(userId: number, data: Partial<UserDTO>) {
-    const user = await this.userRepository.findUserById(userId);
-
-    if (!user) {
-      throw new NotFoundError("Usuario nao encontrado");
-    }
-
-    if (data.email && data.email !== user.email) {
-      const alreadyExists = await this.userRepository.findUserByEmail(
-        data.email,
-      );
-
-      if (alreadyExists && alreadyExists.user_id !== userId) {
-        throw new Conflict("E-mail ja cadastrado");
-      }
-    }
-
-    if (data.password) {
-      const passwordHash = await bcrypt.hash(data.password, 10);
-      data = { ...data, password: passwordHash };
-    }
-
-    const updatedUser = await this.userRepository.updateUser(userId, data);
-    if (!updatedUser) {
-      throw new NotFoundError("Usuario nao encontrado");
-    }
-
-    return updatedUser;
-  }
-
   async deleteUser(userId: number) {
     const user = await this.userRepository.findUserById(userId);
 
@@ -116,15 +71,5 @@ export class UserService {
     }
 
     return await this.userRepository.deleteUser(userId);
-  }
-
-  async deleteUserByEmail(email: string) {
-    const user = await this.userRepository.findUserByEmail(email);
-
-    if (!user) {
-      throw new NotFoundError("Usuario nao encontrado");
-    }
-
-    return await this.userRepository.deleteUserByEmail(email);
   }
 }

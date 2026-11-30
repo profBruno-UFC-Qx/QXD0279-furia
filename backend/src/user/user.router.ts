@@ -45,18 +45,6 @@ export function createUserRouter(userController: UserController) {
     AutorizationMiddleware(["admin", "student", "teacher"]),
     userController.findById,
   );
-  userRouter.put(
-    "/user/:id",
-    AuthMiddleware,
-    AutorizationMiddleware(["admin", "student", "teacher"]),
-    userController.update,
-  );
-  userRouter.delete(
-    "/user/email/:email",
-    AuthMiddleware,
-    AutorizationMiddleware(["admin"]),
-    userController.deleteByEmail,
-  );
   userRouter.delete(
     "/user/:id",
     AuthMiddleware,

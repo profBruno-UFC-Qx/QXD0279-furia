@@ -40,17 +40,6 @@ export class StudentRepository {
     });
   }
 
-  async updateStudent(id: number, studentData: Partial<CreateStudentDTO>) {
-    return await this.database.student.update({
-      where: { student_id: id },
-      data: {
-        ...(studentData.course ? { course: studentData.course } : {}),
-      },
-      include: {
-        user: true,
-      },
-    });
-  }
 
   async deleteStudent(id: number) {
     try {

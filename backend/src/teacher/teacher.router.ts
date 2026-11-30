@@ -25,12 +25,7 @@ export function createTeacherRouter(teacherController: TeacherController) {
     AuthMiddleware,
     teacherController.findProfileById,
   );
-  teacherRouter.put(
-    "/teacher/:id",
-    AuthMiddleware,
-    AutorizationMiddleware(["admin"]),
-    teacherController.update,
-  );
+ 
   teacherRouter.delete(
     "/teacher/:id",
     AuthMiddleware,

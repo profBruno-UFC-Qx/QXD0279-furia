@@ -1,8 +1,6 @@
 import { Request, Response } from "express";
-import z from "zod";
 import { BadRequestError } from "../errors/errors.ts";
 import { TeacherService } from "./teacher.service.ts";
-import { updateTeacherSchema } from "./schema/teacherUpdate.schema.ts";
 import { updateTeacherDisciplinesSchema } from "./schema/teacher.schema.ts";
 import { filterTeacher } from "../@types/filterTeacher.type.ts";
 
@@ -41,11 +39,14 @@ export class TeacherController {
     if (!parsedData.success) {
       throw new BadRequestError(
         "Formato de disciplinas inválido",
-        parsedData.error
+        parsedData.error,
       );
     }
 
-    await this.service.updateDisciplines(teacherId, parsedData.data.disciplines);
+    await this.service.updateDisciplines(
+      teacherId,
+      parsedData.data.disciplines,
+    );
     return res.status(204).send();
   };
 
@@ -80,26 +81,6 @@ export class TeacherController {
 
     const teacherProfile = await this.service.findProfileById(id);
     return res.status(200).json(teacherProfile);
-  };
-
-  update = async (req: Request, res: Response) => {
-    const id = Number(req.params.id);
-
-    if (!Number.isInteger(id) || id <= 0) {
-      throw new BadRequestError("ID de professor inválido");
-    }
-
-    const parsedTeacher = updateTeacherSchema.safeParse(req.body);
-
-    if (!parsedTeacher.success) {
-      throw new BadRequestError(
-        "Dados de atualização do professor mal formatados",
-        parsedTeacher.error,
-      );
-    }
-
-    const teacher = await this.service.updateTeacher(id, parsedTeacher.data);
-    return res.status(200).json(teacher);
   };
 
   delete = async (req: Request, res: Response) => {

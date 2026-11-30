@@ -8,12 +8,7 @@ export function createStudentRouter(studentController: StudentController) {
 
   studentRouter.get("/student", AuthMiddleware, studentController.findAll);
   studentRouter.get("/student/:id", AuthMiddleware, studentController.findById);
-  studentRouter.put(
-    "/student/:id",
-    AuthMiddleware,
-    AutorizationMiddleware(["admin"]),
-    studentController.update,
-  );
+ 
   studentRouter.delete(
     "/student/:id",
     AuthMiddleware,

@@ -7,13 +7,21 @@ const storeNotify = useStoreNotify();
 <template>
   <Transition name="toast">
     <div
+      v-if="storeNotify.active"
       class="toast"
       :class="storeNotify.type"
       role="alert"
       aria-live="assertive"
     >
       <span class="icon">
-        {{ storeNotify.type === "error" ? "✕" : "!" }}
+        <v-icon
+          :icon="
+            storeNotify.type === 'error'
+              ? 'mdi-close-circle-outline'
+              : 'mdi-check-circle-outline'
+          "
+          size="24"
+        />
       </span>
 
       <span class="msg">{{
@@ -37,54 +45,54 @@ const storeNotify = useStoreNotify();
 
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 
-  min-width: 280px;
+  min-width: 300px;
   max-width: calc(100vw - 32px);
-  padding: 16px 20px;
+  padding: 18px 22px;
 
   color: #fff;
-  border-radius: 10px;
-  font-size: 14px;
+  border-radius: 14px;
+  font-size: 15px;
   font-weight: 500;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 20%);
+  letter-spacing: 0.2px;
+
+  box-shadow:
+    0 10px 25px rgb(0 0 0 / 12%),
+    0 3px 8px rgb(0 0 0 / 8%);
+
+  backdrop-filter: blur(12px);
 }
 
 .error {
-  background: #b91c1c;
-  border: 1px solid #991b1b;
+  background: #dc2626;
+  border: 1px solid rgb(255 255 255 / 18%);
 }
 
 .alert {
   background: #15803d;
-  border: 1px solid #166534;
+  border: 1px solid rgb(255 255 255 / 18%);
 }
 
-.icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-
-  width: 24px;
-  height: 24px;
-  border: 2px solid rgb(255 255 255 / 80%);
-  border-radius: 50%;
-
-  font-size: 14px;
-  font-weight: 700;
+.toast-enter-active {
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.toast-enter-active,
 .toast-leave-active {
   transition:
     opacity 0.25s ease,
-    transform 0.25s ease;
+    transform 0.25s ease-in;
 }
 
-.toast-enter-from,
+.toast-enter-from {
+  opacity: 0;
+  transform: translate(-50%, -20px) scale(0.96);
+}
+
 .toast-leave-to {
   opacity: 0;
-  transform: translate(-50%, -15px);
+  transform: translate(-50%, -10px) scale(0.98);
 }
 </style>

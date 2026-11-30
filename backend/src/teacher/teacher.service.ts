@@ -151,36 +151,6 @@ export class TeacherService {
     return avaliacoesFormatadas;
   }
 
-  async updateTeacher(id: number, teacherData: Partial<TeacherDTO>) {
-    const teacher = await this.findById(id);
-
-    if (!teacher.user) {
-      throw new NotFoundError("Professor nao encontrado");
-    }
-
-    const updatedUser = await this.userService.updateUser(
-      teacher.user.user_id,
-      {
-        ...(teacherData.name ? { name: teacherData.name } : {}),
-        ...(teacherData.email ? { email: teacherData.email } : {}),
-        ...(teacherData.password ? { password: teacherData.password } : {}),
-        ...(teacherData.role ? { role: teacherData.role } : {}),
-      },
-    );
-
-    if (!updatedUser) {
-      throw new NotFoundError("Usuario nao encontrado");
-    }
-
-    const updatedTeacher = await this.teacherRepository.findById(id);
-    if (!updatedTeacher) {
-      throw new NotFoundError("Professor nao encontrado");
-    }
-
-    updatedTeacher.user = updatedUser;
-    return updatedTeacher;
-  }
-
   async deleteTeacher(id: number) {
     const teacher = await this.teacherRepository.findById(id);
 

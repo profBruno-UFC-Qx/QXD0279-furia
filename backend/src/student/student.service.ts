@@ -46,39 +46,6 @@ export class StudentService {
     return student;
   }
 
-  async updateStudent(id: number, studentData: Partial<CreateStudentDTO>) {
-    const student = await this.findById(id);
-
-    if (!student.user) {
-      throw new NotFoundError("Aluno nao encontrado");
-    }
-
-    const updatedUser = await this.userService.updateUser(
-      student.user.user_id,
-      {
-        ...(studentData.name ? { name: studentData.name } : {}),
-        ...(studentData.email ? { email: studentData.email } : {}),
-        ...(studentData.password ? { password: studentData.password } : {}),
-        ...(studentData.role ? { role: studentData.role } : {}),
-      },
-    );
-
-    if (!updatedUser) {
-      throw new NotFoundError("Usuario nao encontrado");
-    }
-
-    const updatedStudent = await this.studentRepository.updateStudent(id, {
-      ...(studentData.course ? { course: studentData.course } : {}),
-    });
-
-    if (!updatedStudent) {
-      throw new NotFoundError("Aluno nao encontrado");
-    }
-
-    updatedStudent.user = updatedUser;
-    return updatedStudent;
-  }
-
   async deleteStudent(id: number) {
     const student = await this.studentRepository.findById(id);
 
