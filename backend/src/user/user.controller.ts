@@ -1,8 +1,6 @@
 import { Request, Response } from "express";
-import z from "zod";
 import { BadRequestError } from "../errors/errors.ts";
 import { UserService } from "./user.service.ts";
-import { updateUserSchema } from "./schema/updateUser.schema.ts";
 import { updateProfileUserSchema } from "./schema/updateProfileUser.schema.ts";
 
 export class UserController {
@@ -85,25 +83,6 @@ export class UserController {
     return res.status(200).json(user);
   };
 
-  update = async (req: Request, res: Response) => {
-    const id = Number(req.params.id);
-
-    if (!Number.isInteger(id) || id <= 0) {
-      throw new BadRequestError("ID de usuário inválido");
-    }
-
-    const parsedUser = updateUserSchema.safeParse(req.body);
-
-    if (!parsedUser.success) {
-      throw new BadRequestError(
-        "Dados de atualização do usuário mal formatados",
-        parsedUser.error,
-      );
-    }
-
-    const user = await this.service.updateUser(id, parsedUser.data);
-    return res.status(200).json(user);
-  };
 
   delete = async (req: Request, res: Response) => {
     const id = Number(req.params.id);
@@ -113,17 +92,6 @@ export class UserController {
     }
 
     await this.service.deleteUser(id);
-    return res.status(204).send();
-  };
-
-  deleteByEmail = async (req: Request, res: Response) => {
-    const parsedEmail = z.string().email().safeParse(req.params.email);
-
-    if (!parsedEmail.success) {
-      throw new BadRequestError("E-mail de usuário inválido");
-    }
-
-    await this.service.deleteUserByEmail(parsedEmail.data);
     return res.status(204).send();
   };
 }

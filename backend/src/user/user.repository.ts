@@ -70,13 +70,6 @@ export class UserRepository {
     });
   }
 
-  async updateUser(userId: number, userData: Partial<UserDTO>) {
-    return await this.database.user.update({
-      where: { user_id: userId },
-      data: { ...userData },
-    });
-  }
-
   async updateProfileStudent(userId: number, payload: payloadProfile) {
     return await this.database.user.update({
       where: { user_id: userId },
@@ -95,16 +88,6 @@ export class UserRepository {
     try {
       await this.database.user.delete({
         where: { user_id: userId },
-      });
-    } catch (e) {
-      throw new InternalServerError();
-    }
-  }
-
-  async deleteUserByEmail(email: string) {
-    try {
-      await this.database.user.delete({
-        where: { email },
       });
     } catch (e) {
       throw new InternalServerError();

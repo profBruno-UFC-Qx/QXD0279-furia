@@ -10,7 +10,7 @@ const notify = useStoreNotify();
   <v-app>
     <v-main>
       <Loading v-if="notify.loading" />
-      <NotifyContainer v-if="notify.active" />
+      <NotifyContainer />
       <router-view />
     </v-main>
   </v-app>

@@ -50,20 +50,6 @@ export const userService = {
     return data;
   },
 
-  deleteUserByEmail: async (email: string) => {
-    const data = await request<RequestResponse<User[]>>(
-      `/user/email/${email}`,
-      {
-        method: "DELETE",
-        headers: {
-          "Content-type": "application/json",
-        },
-        auth: true,
-      },
-    );
-    return data;
-  },
-
   delete: async (id: number) => {
     const data = await request<RequestResponse<User[]>>(`/user/${id}`, {
       method: "DELETE",

@@ -6,15 +6,18 @@ export const useStoreNotify = defineStore("notify", () => {
   const message = ref("");
   const type = ref<"error" | "alert">();
   const loading = ref<boolean>(false);
+  let timeOut = 0;
 
   function notify(msg: string, notificationType: "error" | "alert") {
     message.value = msg;
     type.value = notificationType;
     active.value = true;
 
-    setTimeout(() => {
+    clearTimeout(timeOut);
+
+    timeOut = setTimeout(() => {
       active.value = false;
-    }, 5000);
+    }, 4000);
   }
 
   function startLoad() {
@@ -25,5 +28,5 @@ export const useStoreNotify = defineStore("notify", () => {
     loading.value = false;
   }
 
-  return { active, message, type, notify, startLoad, endLoad ,loading};
+  return { active, message, type, notify, startLoad, endLoad, loading };
 });

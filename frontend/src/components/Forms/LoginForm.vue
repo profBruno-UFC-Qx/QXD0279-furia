@@ -9,7 +9,7 @@ const emit = defineEmits<{
 
 const form = ref(false);
 const email = ref("aluno1@avaliae.com");
-const password = ref("123456");
+const password = ref("12345678");
 const loading = ref(false);
 const error = ref({ error: false, msg: "" });
 

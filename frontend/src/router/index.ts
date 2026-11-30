@@ -20,7 +20,7 @@ const router = createRouter({
     {
       path: "/student",
       component: DefaultLayout,
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, justStudent: true },
       children: [
         {
           path: "home",
@@ -47,7 +47,7 @@ const router = createRouter({
     {
       path: "/professor",
       component: DefaultLayout,
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, justTeacher: true },
       children: [
         {
           path: "profile/:id",
@@ -90,7 +90,7 @@ const router = createRouter({
         },
         {
           path: "reviews",
-          component: () => import("@/pages/Adm/AdminReviews.vue"), 
+          component: () => import("@/pages/Adm/AdminReviews.vue"),
           name: "adminReviews",
         },
       ],
@@ -110,6 +110,11 @@ const router = createRouter({
           name: "register",
         },
       ],
+    },
+    {
+      path: "/block",
+      name: "block-page",
+      component: () => import("@/pages/Block.vue"),
     },
     {
       path: "/:pathMatch(.*)*",
@@ -139,13 +144,17 @@ router.beforeEach(async (to) => {
     }
   }
 
-  if (to.meta.requiresTeacher) {
+  if (to.meta.justStudent) {
+    if (auth.role != "student") {
+      return { name: "block-page" };
+    }
+  }
+
+  if (to.meta.justTeacher) {
     if (auth.role != "teacher") {
-      return { name: "studentHome" };
+      return { name: "block-page" };
     }
   }
 });
-
-
 
 export default router;
