@@ -11,9 +11,10 @@ const logout = () => {
 };
 
 function naveToProfile() {
-  if (storeAuth.role == "student") {
+  if (storeAuth.role === "student") {
     router.push({ name: "studentProfile" });
-  } else if (storeAuth.role == "teacher") {
+  } else if (storeAuth.role === "teacher") {
+    router.push({ name: "teacherProfile" });
   }
 }
 </script>
@@ -37,6 +38,20 @@ function naveToProfile() {
               variant="plain"
               :to="{ name: 'adminDisciplines' }"
               text="Disciplina"
+            />
+          </li>
+          <li>
+            <v-btn
+              variant="plain"
+              to="/adm/reviews"
+              text="Avaliações"
+            />
+          </li>
+          <li>
+            <v-btn
+              variant="plain"
+              to="/adm/documents"
+              text="Documentos"
             />
           </li>
         </ul>
