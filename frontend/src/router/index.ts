@@ -42,6 +42,11 @@ const router = createRouter({
           component: () => import("@/pages/Student/Profile.vue"),
           name: "studentProfile",
         },
+        {
+          path: "teachers/:id",
+          component: () => import("@/pages/Professor/ProfessorProfile.vue"),
+          name: "professorProfile",
+        },
       ],
     },
     {
@@ -49,11 +54,6 @@ const router = createRouter({
       component: DefaultLayout,
       meta: { requiresAuth: true, justTeacher: true },
       children: [
-        {
-          path: "profile/:id",
-          component: () => import("@/pages/Professor/ProfessorProfile.vue"),
-          name: "professorProfile",
-        },
         {
           path: "profile",
           component: () => import("@/pages/Professor/Profile.vue"),
