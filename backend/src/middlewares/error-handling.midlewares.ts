@@ -8,6 +8,8 @@ export const errorHandling = (
   res: Response,
   next: NextFunction,
 ) => {
+  console.log(erre);
+
   if (erre instanceof AppError) {
     return res.status(erre.status).json({
       message: erre.message,

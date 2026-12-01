@@ -19,7 +19,7 @@ export class AuthService {
   async registerStudent(
     studentData: StudentRegisterDTO,
   ): Promise<{ userResponse: UserResponse; token: string }> {
-    const student = await this.studentService.createStudent(studentData);
+    const student = await this.studentService._createStudent(studentData);
 
     const token = createToken({
       user_id: student.user.user_id,
@@ -27,7 +27,11 @@ export class AuthService {
     });
 
     return {
-      userResponse: { id: student.user.user_id, name: student.user.name, role: "student" },
+      userResponse: {
+        id: student.user.user_id,
+        name: student.user.name,
+        role: "student",
+      },
       token,
     };
   }
@@ -35,7 +39,7 @@ export class AuthService {
   async registerTeacher(
     teacherData: TeacherRegisterDTO,
   ): Promise<{ userResponse: UserResponse; token: string }> {
-    const teacher = await this.teacherService.createTeacher(teacherData);
+    const teacher = await this.teacherService._createTeacher(teacherData);
     const teacherUser = teacher.user;
 
     if (!teacherUser) {
@@ -48,7 +52,11 @@ export class AuthService {
     });
 
     return {
-      userResponse: { id: teacherUser.user_id, name: teacherUser.name, role: "teacher" },
+      userResponse: {
+        id: teacherUser.user_id,
+        name: teacherUser.name,
+        role: "teacher",
+      },
       token,
     };
   }
