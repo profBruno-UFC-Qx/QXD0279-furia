@@ -51,7 +51,7 @@ export class UserService {
     return await this.userRepository.getsStatsHome(id);
   }
 
-async updateMe(id: number, role: UserTypeRoles, payload: payloadProfile) {
+  async updateMe(id: number, role: UserTypeRoles, payload: payloadProfile) {
     const user = await this.userRepository.findUserById(id);
 
     if (!user) {
@@ -61,7 +61,9 @@ async updateMe(id: number, role: UserTypeRoles, payload: payloadProfile) {
     if (role === "student") {
       await this.userRepository.updateProfileStudent(id, payload);
     } else if (role === "teacher") {
-      await this.userRepository.updateUser(id, { name: payload.name });
+      await this.userRepository.updateProfileTeacher(id, {
+        name: payload.name,
+      });
     }
 
     return await this.userRepository.findMe(id, role);

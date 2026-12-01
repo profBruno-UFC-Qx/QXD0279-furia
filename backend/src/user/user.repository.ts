@@ -84,6 +84,14 @@ export class UserRepository {
     });
   }
 
+  async updateProfileTeacher(userId: number, payload: { name: string }) {
+    return await this.database.user.update({
+      where: { user_id: userId },
+      data: {
+        name: payload.name,
+      },
+    });
+  }
   async deleteUser(userId: number) {
     try {
       await this.database.user.delete({
