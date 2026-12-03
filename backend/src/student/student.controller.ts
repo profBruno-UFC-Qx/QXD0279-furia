@@ -26,7 +26,6 @@ export class StudentController {
     return res.status(200).json(student);
   };
 
-
   delete = async (req: Request, res: Response) => {
     const id = Number(req.params.id);
 

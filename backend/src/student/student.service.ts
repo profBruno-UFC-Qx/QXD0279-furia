@@ -2,32 +2,18 @@ import { NotFoundError } from "../errors/errors.ts";
 import { UserService } from "../user/user.service.ts";
 import { StudentRepository } from "./student.repository.ts";
 import { CreateStudentDTO } from "./dto/student.dto.ts";
-import { DataBase } from "../database/dataBase.ts";
 import { pagWrapper } from "../utils/pagWrapper.ts";
 
 export class StudentService {
   constructor(
     private userService: UserService,
     private studentRepository: StudentRepository,
-    private database: DataBase,
   ) {}
 
-  async createStudent(studentData: CreateStudentDTO) {
-    const { email, password, name, role } = studentData;
+  async _createStudent(studentData: CreateStudentDTO) {
+    await this.userService._validateUserInsertion(studentData);
 
-    return await this.database.$transaction(async (tx) => {
-      const user = await this.userService.createUserInTransaction(
-        {
-          email,
-          password,
-          name,
-          role,
-        },
-        tx,
-      );
-
-      return await this.studentRepository.createStudent(user, studentData, tx);
-    });
+    return await this.studentRepository._createStudent(studentData);
   }
 
   async findAll(take: number, skip: number) {

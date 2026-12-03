@@ -3,7 +3,6 @@ import { UserService } from "../user/user.service.ts";
 import { TeacherRegisterDTO } from "../auth/dto/register.teacher.dto.ts";
 import { TeacherDTO } from "./dto/teacher.dto.ts";
 import { TeacherRepository } from "./teacher.repository.ts";
-import { DataBase } from "../database/dataBase.ts";
 import { pagWrapper } from "../utils/pagWrapper.ts";
 import { calculateAverage } from "./utils/calculateAvarege.ts";
 import { filterTeacher } from "../@types/filterTeacher.type.ts";
@@ -12,30 +11,35 @@ export class TeacherService {
   constructor(
     private userService: UserService,
     private teacherRepository: TeacherRepository,
-    private database: DataBase,
   ) {}
 
-  async createTeacher(teacherData: TeacherRegisterDTO) {
-    const { email, password, name, role, disciplines } = teacherData;
+  async _createTeacher(teacherData: TeacherRegisterDTO) {
+    await this.userService._validateUserInsertion(teacherData);
 
-    return await this.database.$transaction(async (tx) => {
-      const user = await this.userService.createUserInTransaction(
-        {
-          email,
-          password,
-          name,
-          role,
-        },
-        tx,
-      );
-
-      return await this.teacherRepository.createTeacher(
-        user,
-        { ...teacherData, disciplines },
-        tx,
-      );
-    });
+    return await this.teacherRepository._createTeacher(teacherData);
   }
+
+  // async createTeacher(teacherData: TeacherRegisterDTO) {
+  //   const { email, password, name, role, disciplines } = teacherData;
+
+  //   return await this.database.$transaction(async (tx) => {
+  //     const user = await this.userService.createUserInTransaction(
+  //       {
+  //         email,
+  //         password,
+  //         name,
+  //         role,
+  //       },
+  //       tx,
+  //     );
+
+  //     return await this.teacherRepository.createTeacher(
+  //       user,
+  //       { ...teacherData, disciplines },
+  //       tx,
+  //     );
+  //   });
+  // }
 
   async findAll(take: number, skip: number, filters: filterTeacher) {
     const data = await this.teacherRepository.findAll(take, skip, filters);

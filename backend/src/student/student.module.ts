@@ -4,12 +4,15 @@ import { StudentController } from "./student.controller.ts";
 import { createStudentRouter } from "./student.router.ts";
 import { userServiceInstance } from "../user/user.module.ts";
 import { databaseInstance } from "../database/dataBase.ts";
+import { userRepositoryInstance } from "../user/user.module.ts";
 
-const studentRepository = new StudentRepository(databaseInstance);
+const studentRepository = new StudentRepository(
+  databaseInstance,
+  userRepositoryInstance,
+);
 const studentService = new StudentService(
   userServiceInstance,
   studentRepository,
-  databaseInstance,
 );
 const studentController = new StudentController(studentService);
 const studentRouter = createStudentRouter(studentController);

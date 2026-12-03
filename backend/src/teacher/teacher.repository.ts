@@ -2,9 +2,13 @@ import { User } from "../generated/prisma/client.ts";
 import { TeacherDTO } from "./dto/teacher.dto.ts";
 import { DataBase } from "../database/dataBase.ts";
 import { filterTeacher } from "../@types/filterTeacher.type.ts";
+import { UserRepository } from "../user/user.repository.ts";
 
 export class TeacherRepository {
-  constructor(private database: DataBase) {}
+  constructor(
+    private database: DataBase,
+    private userRepository: UserRepository,
+  ) {}
 
   private buildWhere(filter?: filterTeacher) {
     return {
@@ -27,6 +31,38 @@ export class TeacherRepository {
         },
       }),
     };
+  }
+
+  async _createTeacher(teacherData: TeacherDTO) {
+    const { email, password, name, role } = teacherData;
+    return this.database.$transaction(async (tx) => {
+      const user = await this.userRepository.createUser(
+        {
+          email,
+          password,
+          name,
+          role,
+        },
+        tx,
+      );
+
+      return await tx.teacher.create({
+        data: {
+          user: {
+            connect: { user_id: user.user_id },
+          },
+          disciplines: {
+            connect: teacherData.disciplines.map((disciplineId) => ({
+              discipline_id: disciplineId,
+            })),
+          },
+        },
+        include: {
+          user: true,
+          disciplines: true,
+        },
+      });
+    });
   }
 
   async createTeacher(user: User, teacherData: TeacherDTO, tx?: any) {
@@ -94,8 +130,8 @@ export class TeacherRepository {
 
   async getDashboardInfo(userId: number) {
     return await this.database.teacher.findFirst({
-      where: { 
-        user: { user_id: userId } 
+      where: {
+        user: { user_id: userId },
       },
       include: {
         user: true,
@@ -105,14 +141,14 @@ export class TeacherRepository {
             student: { include: { user: true } },
             discipline: true,
           },
-          orderBy: { creat_at: 'desc' },
+          orderBy: { creat_at: "desc" },
         },
         documents: {
-          orderBy: { data_publicacao: 'desc' },
+          orderBy: { data_publicacao: "desc" },
           take: 5,
-          include: { discipline: true }
-        }
-      }
+          include: { discipline: true },
+        },
+      },
     });
   }
 
@@ -137,7 +173,7 @@ export class TeacherRepository {
             student: { include: { user: true } },
             discipline: true,
           },
-          orderBy: { creat_at: 'desc' }
+          orderBy: { creat_at: "desc" },
         },
       },
     });

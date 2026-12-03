@@ -9,6 +9,19 @@ import { payloadProfile } from "./dto/payloadProfile.dto.ts";
 export class UserService {
   constructor(private userRepository: UserRepository) {}
 
+  async _validateUserInsertion(user: UserDTO) {
+    const { password, email } = user;
+
+    const alreadyExists = await this.userRepository.findUserByEmail(email);
+
+    if (alreadyExists) {
+      throw new Conflict("E-mail já cadastrado");
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    user.password = passwordHash;
+  }
+
   async createUserInTransaction(user: UserDTO, tx?: any) {
     const { password, email } = user;
 
@@ -51,7 +64,7 @@ export class UserService {
     return await this.userRepository.getsStatsHome(id);
   }
 
-async updateMe(id: number, role: UserTypeRoles, payload: payloadProfile) {
+  async updateMe(id: number, role: UserTypeRoles, payload: payloadProfile) {
     const user = await this.userRepository.findUserById(id);
 
     if (!user) {
@@ -61,7 +74,9 @@ async updateMe(id: number, role: UserTypeRoles, payload: payloadProfile) {
     if (role === "student") {
       await this.userRepository.updateProfileStudent(id, payload);
     } else if (role === "teacher") {
-      await this.userRepository.updateUser(id, { name: payload.name });
+      await this.userRepository.updateProfileTeacher(id, {
+        name: payload.name,
+      });
     }
 
     return await this.userRepository.findMe(id, role);

@@ -69,8 +69,7 @@ e outros critérios para encontrar o perfil acadêmico ideal para você."
     <div class="teacherTable">
       <Ornament :text="'Professores buscados:'">
         <template #content>
-          <div class="headerTable">
-          </div>
+          <div class="headerTable"></div>
           <div class="contentTable">
             <div v-if="professoresLogin" class="text-center pa-4 full-center">
               <v-progress-circular :size="64" :width="6" indeterminate />
@@ -79,6 +78,11 @@ e outros critérios para encontrar o perfil acadêmico ideal para você."
             <v-alert v-else-if="professoresErro" type="error">
               {{ professoresErro }}
             </v-alert>
+
+            <div class="noneResult" v-else-if="professores.length == 0">
+              <p>Nenhum professor encontrado</p>
+            </div>
+
             <div v-else class="table">
               <TeacherCard
                 v-for="prof in professores"
@@ -117,9 +121,23 @@ e outros critérios para encontrar o perfil acadêmico ideal para você."
   height: 100%;
 }
 
+.noneResult {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-grow: 1;
+}
+
+.noneResult p {
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
 .contentTable {
   min-height: 220px;
   padding: 20px;
+  display: flex;
+  flex-direction: column;
 }
 
 .content {

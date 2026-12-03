@@ -1,23 +1,38 @@
 import { DataBase } from "../database/dataBase.ts";
 import { CreateStudentDTO } from "./dto/student.dto.ts";
 import type { User } from "../generated/prisma/client.ts";
+import { UserRepository } from "../user/user.repository.ts";
 
 export class StudentRepository {
-  constructor(private database: DataBase) {}
+  constructor(
+    private database: DataBase,
+    private userRepository: UserRepository,
+  ) {}
 
-  async createStudent(user: User, studentData: CreateStudentDTO, tx?: any) {
-    const prisma = tx ?? this.database;
-
-    return await prisma.student.create({
-      data: {
-        course: studentData.course,
-        user: {
-          connect: { user_id: user.user_id },
+  async _createStudent(studentData: CreateStudentDTO) {
+    const { email, password, name, role } = studentData;
+    return this.database.$transaction(async (tx) => {
+      const user = await this.userRepository.createUser(
+        {
+          email,
+          password,
+          name,
+          role,
         },
-      },
-      include: {
-        user: true,
-      },
+        tx,
+      );
+
+      return tx.student.create({
+        data: {
+          course: studentData.course,
+          user: {
+            connect: { user_id: user.user_id },
+          },
+        },
+        include: {
+          user: true,
+        },
+      });
     });
   }
 
@@ -39,7 +54,6 @@ export class StudentRepository {
       },
     });
   }
-
 
   async deleteStudent(id: number) {
     try {
