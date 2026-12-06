@@ -8,8 +8,8 @@ const emit = defineEmits<{
 }>();
 
 const form = ref(false);
-const email = ref("aluno1@avaliae.com");
-const password = ref("123456");
+const email = ref("");
+const password = ref("");
 const loading = ref(false);
 const error = ref({ error: false, msg: "" });
 
