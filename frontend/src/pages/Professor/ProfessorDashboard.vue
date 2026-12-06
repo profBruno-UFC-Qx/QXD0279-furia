@@ -86,6 +86,8 @@
   import { authStore } from '@/stores/StoreAuth'
   import { useStoreNotify } from '@/stores/StoreNotify'
   import { TeacherService } from '@/api/TeacherService'
+
+  import { exportProfessorReport } from "@/pages/Professor/utils/exportProfessorReport";
   
   import type { 
     TeacherReviewView, 
@@ -185,9 +187,22 @@
   }
   
   const handleExportReport = () => {
-    // TODO: Implementar rota de exportação PDF/CSV no backend
-    alert('Exportar relatório!')
+  if (isLoading.value) return;
+
+  try {
+    exportProfessorReport({
+      professorName: professorName.value,
+      stats: statsList.value,
+      disciplines: activeDisciplines.value,
+      reviews: recentReviews.value,
+      documents: recentDocuments.value,
+    });
+    notify.notify("Relatório PDF gerado com sucesso.", "alert");
+  } catch (error) {
+    console.error("Erro ao gerar PDF:", error);
+    notify.notify("Não foi possível exportar o relatório.", "error");
   }
+};
 </script>
 
 <style scoped>
