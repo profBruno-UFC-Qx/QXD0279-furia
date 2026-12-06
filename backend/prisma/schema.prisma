@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  student
+  teacher
+  admin
+}
+
+model User {
+  user_id  Int    @id @default(autoincrement())
+  password String @db.VarChar(100)
+  email    String @unique @db.VarChar(50)
+  name     String @db.VarChar(100)
+  role     Role
+
+  student Student?
+  teacher Teacher?
+
+  @@map("generic_user")
+}
+
+model Student {
+  student_id Int    @id
+  course     String @db.VarChar(100)
+
+  user User @relation(fields: [student_id], references: [user_id],onDelete: Cascade)
+
+  avaliacoes Avaliacao[]
+  documents Documents[]
+
+  @@map("student")
+}
+
+model Teacher {
+  teacher_id Int      @id
+  creat_at   DateTime @default(now())
+
+  user User @relation(fields: [teacher_id], references: [user_id],onDelete: Cascade)
+  disciplines Discipline[] @relation("TeacherDisciplines")
+
+  avaliacoes   Avaliacao[]
+  documents Documents[]
+  @@map("teacher")
+}
+
+model Discipline {
+  discipline_id Int      @id @default(autoincrement())
+  name         String   @db.VarChar(100)
+  course       String   @db.VarChar(100)
+  hours        Int
+
+  teachers Teacher[] @relation("TeacherDisciplines")
+  avaliacoes   Avaliacao[]
+  documents Documents[]
+
+  @@map("discipline")
+}
+
+model Avaliacao {
+  id Int      @id @default(autoincrement())
+  nota_geral Float
+  nota_didatica Float
+  nota_metodologia Float
+  comment String
+  creat_at   DateTime @default(now())
+
+  student_id        Int
+  teacher_id        Int
+  discipline_id        Int
+
+  student           Student @relation(fields: [student_id], references: [student_id], onDelete: Cascade)
+  teacher           Teacher   @relation(fields: [teacher_id], references: [teacher_id],onDelete: Cascade)
+  discipline           Discipline @relation(fields: [discipline_id], references: [discipline_id],onDelete: Cascade)
+
+  @@map("avaliacao")
+}
+
+model Documents {
+  id Int      @id @default(autoincrement())
+  titulo String
+  file_url        String
+  data_publicacao   DateTime @default(now())
+
+  student_id        Int?
+  teacher_id        Int
+  discipline_id        Int
+
+    student           Student?  @relation(fields: [student_id], references: [student_id], onDelete: Cascade)
+  teacher           Teacher   @relation(fields: [teacher_id], references: [teacher_id],onDelete: Cascade)
+  discipline           Discipline @relation(fields: [discipline_id], references: [discipline_id],onDelete: Cascade)
+
+  @@map("documents")
+}
